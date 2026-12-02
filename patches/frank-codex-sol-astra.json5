@@ -1,0 +1,67 @@
+// Site-specific patch for Frank on OpenClaw 2026.10.9. Uses existing Codex OAuth.
+// In the gateway container, install the pinned CLI as the gateway user:
+// npm install --prefix /home/node/.openclaw/runtime/codex-0.166.0 --ignore-scripts --no-audit --no-fund @openai/codex@0.166.0
+// Validate with: openclaw config patch --file <this-file> --dry-run
+// Apply with: openclaw config patch --file <this-file>
+// The provider model array is replaced, not appended. Preserve any additional
+// existing explicit OpenAI models before applying to a different configuration.
+{
+  plugins: {
+    entries: {
+      codex: {
+        config: {
+          appServer: {
+            command: "/home/node/.openclaw/runtime/codex-0.166.0/node_modules/.bin/codex",
+          },
+        },
+      },
+    },
+  },
+  agents: {
+    defaults: {
+      models: {
+        "openai/gpt-6.2-sol": { alias: "gpt-6.2-sol", agentRuntime: { id: "codex" } },
+        "openai/gpt-6.2-astra": { alias: "gpt-6.2-astra", agentRuntime: { id: "codex" } },
+      },
+    },
+  },
+  models: {
+    providers: {
+      openai: {
+        models: [
+          // Keep Terra available when this explicit provider list takes effect.
+          {
+            id: "gpt-6.1-terra",
+            name: "GPT-6.1 Terra",
+            api: "openai-chatgpt-responses",
+            baseUrl: "https://chatgpt.com/backend-api/codex",
+            contextWindow: 872000,
+            contextTokens: 500000,
+            input: ["text", "image"],
+            reasoning: true,
+          },
+          {
+            id: "gpt-6.2-sol",
+            name: "GPT-6.2 Sol",
+            api: "openai-chatgpt-responses",
+            baseUrl: "https://chatgpt.com/backend-api/codex",
+            contextWindow: 872000,
+            contextTokens: 500000,
+            input: ["text", "image"],
+            reasoning: true,
+          },
+          {
+            id: "gpt-6.2-astra",
+            name: "GPT-6.2 Astra",
+            api: "openai-chatgpt-responses",
+            baseUrl: "https://chatgpt.com/backend-api/codex",
+            contextWindow: 872000,
+            contextTokens: 272000,
+            input: ["text", "image"],
+            reasoning: true,
+          },
+        ],
+      },
+    },
+  },
+}
